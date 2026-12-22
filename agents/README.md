@@ -38,11 +38,14 @@ outgoing commits that contain keys, tailnet addresses, public IPs, project paths
 private words, or database, log and environment files. Other binary files are only
 listed, not read. It checks every outgoing commit, so removing a line in a later commit
 is not enough. Private words come from `~/.local/share/agents-private-words`, one per
-line, which never belongs in Git. Install the hook once per clone:
+line, which never belongs in Git.
+
+[install.sh](scripts/install.sh) installs the hooks and links every shared skill for
+all providers. Run it once per clone, with the clone's `agents` folder available as
+`~/.config/agents`. It then runs after each commit and pull:
 
 ```sh
-printf '#!/bin/sh\nexec python3 "$(git rev-parse --show-toplevel)/agents/scripts/check_private.py" "$@"\n' > .git/hooks/pre-push
-chmod +x .git/hooks/pre-push
+sh ~/.config/agents/scripts/install.sh
 ```
 
 Do not bypass it with `--no-verify` without the owner's approval. It cannot recognize
