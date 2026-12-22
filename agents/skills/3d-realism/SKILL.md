@@ -1,35 +1,59 @@
 ---
 name: 3d-realism
-description: Reconstruct or refine 3D rooms, furniture, and environments from photos or video. Use for realism reviews, matched Blender renders, walkable interiors, and diagnosing visual differences between an authored scene, GLB export, and real-time viewer. Skip ordinary 2D image edits and unrelated engine questions.
+description: Create, reconstruct or refine realistic 3D objects, scenes and environments, from photos or video or from a written brief, for stills, editable assets, games or real-time viewers. Use for realism reviews, matched renders, design variations, and diagnosing visual differences between an authored scene, its export and the real-time result. Skip ordinary 2D image edits, deliberately stylised work with no realism goal, and unrelated engine questions.
 ---
 
-# Reference-based 3D realism
+# 3D realism
 
-Start from the requested deliverable. A still, an editable asset and a free-roaming scene expose different defects. Preserve existing project controls, accepted features and the last usable version during experiments. Keep project-specific choices in the project's own context. For personal projects with an Ideas vault, check the relevant heading of `knowledge/Assistant preferences.md` for approved choices. Retrieve only the project section and use existing project references for implementation state.
+Start from the requested deliverable. A still, an editable asset and a scene people move through expose different defects. Spend effort on the one the user will open. Preserve existing controls, accepted features and the last usable version. Before auditing or changing anything, look up earlier choices with `assistant search` and in the project's own notes and defect list. Keep project-specific choices in the project, not in this skill.
 
-## Establish what is real
+Read what the task needs:
 
-- Use the reference set to identify stable features across views, temporary objects, and deliberate omissions. Follow the user's cleanup choices. Avoid inventing props to make a sparse space feel lived in.
-- Separate measured dimensions, owner corrections, visual estimates and guesses. Use shared edges, repeated fixtures, doorway views and video frames to reconcile adjacent spaces. An area estimate alone leaves multiple plausible layouts.
-- If a decision affects the silhouette, layout or use of an object and the evidence is ambiguous, ask for the smallest decisive observation. A front view resolves proportions, a side view resolves depth, and a short sweep shows which surfaces connect. Continue independent work.
+- Something real must be matched from photos, video or measurements: [reconstruction](references/reconstruction.md).
+- The result is exported or runs in a game engine or viewer: [export and viewer checks](references/export-and-viewer.md).
 
-## Find the largest mismatch
+## Set the target
 
-Choose a useful reference frame. Align eye height, horizon, lens, aspect ratio and crop using fixed architectural landmarks before changing geometry. Record camera settings in the scene or build. Keep a second angle or motion sequence for verification. A photo match can be approximate. A before-and-after comparison should reuse the same camera and light unless lighting is the variable under test.
+Realism needs something to compare with. For a real subject, use the user's own material. For an invented one, agree on a few reference images for shape, material and light before detailing, and treat those as the target. Separate what is given, what is estimated and what is invented.
 
-| What you see | Check first |
-| --- | --- |
-| The whole room feels cramped or stretched | Compare near and far edges, perspective convergence, wall openings and camera position. |
-| A piece looks wrong from multiple angles | Fix its footprint, proportions, silhouette, thickness, joinery and points of support. Move attachments with it. |
-| Shapes match but surfaces look manufactured | Check grain direction and physical scale, roughness, edge highlights, fabric tension and natural variation against the reference. Prefer a suitable licensed scan when useful. |
-| Objects float or the room looks flat | Trace the window and sky directions, contact shadows, occlusion, indirect fill, reflections and exposure. Compare light and dark regions before adding more lights. |
-| The still looks convincing but the viewer does not | Match camera, sun direction and exposure. Then isolate geometry reduction, lost UVs, missing texture factors, glass, indirect lighting and resolution while moving. |
+## Keep one defect list
 
-Use small proofs to isolate consequential changes. Inspect the result at delivery size before extending an approach across a scene. Keep a comparable baseline. Avoid attributing an improvement to one change if several varied together.
+General impressions miss wrong objects. For anything beyond a small fix, list the main objects and surfaces before the first realism pass. For each, note its best reference, what that shows, what the model shows, and a status: open, fixed, estimated, approved or left out on request. Keep the list in the project and reuse it in later passes and briefs.
 
-## Verify the intended experience
+- Add every user correction and reviewer finding to the same list. Close an item only when a fresh view of the deliverable itself shows it fixed. A partial fix stays open. Finish each pass with what is still open.
+- Check approved and left-out items before calling something wrong or missing. If a reviewer objects to an approved item, ask the user before changing it.
+- When asked what limits realism, compare again and answer from the list. Wrong objects, patterns and materials come before wear, microtexture and engine changes. Give scores only when something was scored.
+- Blame the engine only after the same view is right in the offline render and export losses are ruled out.
 
-- For moving parts, sweep from closed through partially open to fully open. Check clearance, intended stops, sightlines and collisions. Check thin objects, leaf tips, cloth, cables and replaced placeholders from the reverse side.
-- For real-time delivery, compare a stationary frame with movement on the target hardware. Check the actual collision geometry, reachable destinations, controls and applicable daylight extremes. Keep dynamic elements live when precomputing lighting. Separate interactive performance from offline render time.
-- For transfer, reopen the saved scene and import the exported asset into a clean scene. Check units, bounds, cameras, material assignments, embedded textures, colour factors and normal maps. A texture can survive while the multiplier that gives it colour disappears. Validate in the destination engine when available and state which application actually ran.
-- Offer a matched comparison and a short account of visible improvements, remaining discrepancies and estimates. Keep private reference imagery out of portable skills and shared exports unless specifically requested.
+## Work in this order
+
+1. **Camera and scale.** Fix the views used for comparison and save their settings. Keep some views aside for the final check.
+2. **Shape.** Layout, proportions, silhouette, thickness, joints and support. Move attachments with their object.
+3. **Light.** Main direction, bounced light, contact shadows, exposure. Replace stacked fill lights before tuning colours around them.
+4. **Material.** Colour, pattern, grain direction and scale, roughness, edge highlights.
+5. **Irregularity.** Wear, folds, small misalignments and natural variation.
+
+A change to an earlier step can invalidate later tuning. After changing light, check colours again. Reuse the same camera and light for before-and-after views unless light is what changed.
+
+## Measure without fooling yourself
+
+- When sampling colours or regions, draw the sample areas on the image and look at them. Compare materials only under the same light. If the number improves while the picture looks wrong, fix the measure.
+- Passing tests, valid files and frame rate show that the scene works. They say nothing about how real it looks, so report them separately.
+- Judge at delivery size against the target, including the views kept aside. For a choice between versions, use judges who don't know which is which and include the current version.
+- Check by script for unintended floating, intersecting and coplanar parts after geometry changes. Then inspect close-ups of what changed from several sides, especially thin parts and points of contact.
+- For moving parts, test the full range of motion. Check clearance, stops and collisions.
+
+## Iterate cheaply and safely
+
+- Use drafts and small proofs until shape and light are settled. Make full-quality renders at the end, and only of what was requested.
+- Build separately and replace the user's file once the result passes. A half-finished build must never sit where the user opens it, and a running job must not overwrite files being compared.
+- On a shared or modest machine, run one heavy job at a time. Time performance with nothing else using the GPU.
+- Use suitably licensed scans and models where they fit better than building from scratch. Record source and licence.
+
+## Design variations
+
+Work in a copy and keep the original. Make only the requested changes, in a restrained version, and leave everything else alone. Show a quick draft before refining. If style matters and the brief is open, ask for a picture or example first. State when something doesn't fit or gets in the way.
+
+## Hand over
+
+Offer matched comparisons, the visible improvements, the open items and the estimates. Keep private reference imagery out of portable skills and shared exports unless requested, and say when the deliverable contains it.
