@@ -3,7 +3,8 @@
 # Runs again after every pull, so new skills appear without a manual step.
 set -eu
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
-repo=$(cd "$(dirname "$0")/../.." && pwd)
+# -P: ~/.config/agents may be a link into the repository.
+repo=$(cd -P "$(dirname "$0")" && git rev-parse --show-toplevel)
 hooks=$(git -C "$repo" rev-parse --absolute-git-dir)/hooks
 mkdir -p "$hooks"
 
