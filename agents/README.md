@@ -180,12 +180,11 @@ and [MCP sign-in support](https://github.com/pingdotgg/t3code/pull/39921).
 
 ## Native coding host workflow
 
-Coding runs native T3 as the non-admin `t3` user, outside Kubernetes. Its portable
-config checkout is **`/srv/agent-config`**, under a parent the rootless container
-account cannot modify. Coding agents may edit this checkout. Its repository key
-is read-only; publishing config changes uses an explicitly authorized GitHub
-write credential or the Mac checkout. Never clone over the server's entire
-~/.config or copy Mac OAuth stores, trust records or T3 state.
+Coding runs native T3 as the non-admin `t3` user, outside Kubernetes. Its checkout of
+this repository is `~/.local/share/config`, inside the private home that containers
+cannot enter. `~/.config/agents` links to its `agents` folder, so shared paths are the
+same as on the Mac. Git uses HTTPS with the token saved in T3. Never clone over the
+server's entire ~/.config or copy Mac OAuth stores, trust records or T3 state.
 
 The [server operating guide](https://github.com/ant-le/server/blob/main/docs/t3code.md)
 is authoritative for deployed versions and acceptance. Full access is available;
@@ -242,54 +241,29 @@ The original credential passed MCP discovery, so verify a search when rotating
 keys. A fresh T3 Muse thread and narrower permission modes remain untested
 after the change.
 
-### Routine configuration sync
+### Configuration sync
 
-Keep affected sessions idle when replacing linked executable skill content.
-Review both local changes and the exact published revision; never force-reset or
-clean an agent's edits. Run as `t3` on coding (the Mac uses this repo's own path):
+Change shared files on either machine, preferably on coding, then commit and push to
+`main`. T3's **Automatically pull** brings the other checkout up to date and
+[install.sh](scripts/install.sh) refreshes the links and coding's generated
+instructions. New sessions use the result.
 
-```sh
-(
-  set -eu
-  cd /srv/agent-config
-  test -z "$(git status --porcelain=v1 --untracked-files=all)" || {
-    echo 'Stop: config checkout has local changes' >&2; exit 1;
-  }
-  git fetch origin
-  git log --oneline HEAD..origin/main -- agents
-  git diff HEAD..origin/main -- agents
-  git rev-parse origin/main
-)
-```
+- T3 pulls only a clean checkout without local commits. Commit and push promptly, or
+  that machine stops following. Run `git status` when a change does not arrive.
+- If both machines have commits, keep coding's version of conflicting lines.
+- Never force-reset or clean another agent's edits.
 
-After reviewing the diff, merge its exact printed commit:
-
-```sh
-(
-  set -eu
-  cd /srv/agent-config
-  reviewed_commit=REPLACE_WITH_REVIEWED_COMMIT
-  reviewed_commit="$(git rev-parse --verify "$reviewed_commit^{commit}")"
-  test -z "$(git status --porcelain=v1 --untracked-files=all)"
-  git merge --ff-only "$reviewed_commit"
-  test "$(git rev-parse HEAD)" = "$reviewed_commit"
-  test -z "$(git status --porcelain=v1 --untracked-files=all)"
-)
-```
-
-Existing skill links follow the checkout; no copy/apply step is needed. Add
-links for newly selected complete bundles explicitly. No background pull or live
-rsync is configured. The original bootstrap snapshot remains in a named stash;
-initial reconciliation is complete, so it is not part of routine updates.
+These stay separate on each machine: provider logins, keys, T3 settings, MCP headers
+and coding's own Claude, Codex and Muse settings files.
 
 ### Native setup checklist
 
-- On coding, Assistant Core owns personal instructions. Its embedded
-  `internal/core/instructions.md`, project registry and settings produce
+- On coding, Assistant generates the personal instructions. [AGENTS.md](AGENTS.md),
+  its own command rules, project registry and settings produce
   `~/.local/state/assistant/rendered/AGENTS.md`. Check with `assistant doctor`
   and `readlink -f` on `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`,
   `~/.gemini/GEMINI.md` and `~/.config/muse/AGENTS.md`. All four should resolve
-  to that output. Keep the portable Mac instructions out of this link chain.
+  to that output. General rules come from [AGENTS.md](AGENTS.md).
   Project rules stay in each repository.
 - Link complete shared skill bundles from this checkout. Codex and Muse discover
   `~/.agents/skills`, Claude uses `~/.claude/skills` and Antigravity uses a local
@@ -308,8 +282,7 @@ initial reconciliation is complete, so it is not part of routine updates.
 - Verify actual instruction discovery and an asset-bearing skill in each
   provider, plus native Context7 and Tavily calls. Model listings and file
   presence alone are not acceptance. Restart idle sessions after updates.
-- Configure Git author identity and a per-repository SSH public-key selector
-  through the server checklist. Git transport and T3's saved GitHub API token
+- Configure the Git author identity through the server checklist. Git transport and T3's saved GitHub API token
   serve different operations. Neither requires an account-wide `gh` login on
   coding.
 
