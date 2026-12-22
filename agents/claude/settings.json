@@ -13,5 +13,6 @@
     "DISABLE_FEEDBACK_COMMAND": "1",
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0"
-  }
+  },
+  "autoMemoryEnabled": false
 }
