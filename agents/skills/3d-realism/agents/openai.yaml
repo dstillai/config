@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Realism"
+  short_description: "Match 3D scenes to references and verify walkthroughs"
+  default_prompt: "Use $3d-realism to compare this scene with my photos, improve the largest mismatch and check the result from a second angle."
