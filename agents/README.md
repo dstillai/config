@@ -24,12 +24,18 @@ records stay in Assistant's database on `coding`.
 
 - **Mac:** native instruction links and imports point at AGENTS.md. Changes affect
   the next session.
-- **coding:** providers read a file that Assistant generates there. It does not
-  include AGENTS.md yet, so carry changed general rules over by hand until it does.
-  Never commit the generated file.
+- **coding:** Assistant joins AGENTS.md, the rules for its own command and the private
+  settings into one file, which the providers read. It is generated again after every
+  commit and pull. Never commit the generated file.
 
-Coding uses file-specific sparse-checkout patterns. Add `/agents/engineering.md` to
-them before its instructions refer to that file.
+### Personal data on every machine
+
+Memories, tasks and ideas exist once, in Assistant's database on `coding`. Other
+machines run [the same `assistant` command](scripts/assistant), which sends it to
+that host over the private network. Nothing is copied, so nothing can drift apart.
+Commands that write files, change settings or manage the host work only there.
+To set up a machine, put the web app's address in `~/.local/share/assistant-url` and
+run [install.sh](scripts/install.sh).
 
 ### Privacy check before pushing
 

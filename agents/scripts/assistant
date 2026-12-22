@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Run an Assistant command on the machine that holds the data.
+
+Personal records exist once, on the coding host. Other machines use this command, which
+sends the arguments to that host over the private network. The address is local:
+one line in ~/.local/share/assistant-url, never in Git.
+"""
+import json
+from pathlib import Path
+import sys
+import urllib.error
+import urllib.request
+
+ADDRESS = Path.home() / '.local/share/assistant-url'
+
+
+def main(args):
+    # Read stdin only for commands that use it. Agents often leave it open.
+    reads = '--stdin' in args or args[:1] == ['review'] and args[1:2] and args[1] in ('submit', 'suggest', 'track', 'decide')
+    text = sys.stdin.read() if reads and not {'-h', '--help'} & set(args) else ''
+    request = urllib.request.Request(
+        ADDRESS.read_text().strip().rstrip('/') + '/api/cli',
+        json.dumps({'args': args, 'stdin': text}).encode(),
+        {'Content-Type': 'application/json', 'X-Assistant-Request': '1'})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            answer = json.load(response)
+    except urllib.error.HTTPError as error:
+        sys.exit(f'assistant: the host answered {error.code}. Nothing was confirmed.')
+    except (OSError, ValueError) as error:
+        sys.exit(f'assistant: no answer from the host ({error}). Is Tailscale connected? '
+                 'A change may still have been saved, so search before repeating it.')
+    sys.stdout.write(answer['stdout'])
+    if answer['error']:
+        sys.exit('assistant: ' + answer['error'])
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

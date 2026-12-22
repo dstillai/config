@@ -16,7 +16,7 @@ hook() {
   chmod +x "$hooks/$1.new"
   mv "$hooks/$1.new" "$hooks/$1"
 }
-hook pre-push 'exec python3 "$(git rev-parse --show-toplevel)/agents/scripts/check_private.py" "$@"'
+hook pre-push 'exec /usr/bin/python3 "$(git rev-parse --show-toplevel)/agents/scripts/check_private.py" "$@"'
 hook post-merge 'exec sh "$(git rev-parse --show-toplevel)/agents/scripts/install.sh"'
 hook post-commit 'exec sh "$(git rev-parse --show-toplevel)/agents/scripts/install.sh"'
 
@@ -39,6 +39,17 @@ for target in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
     esac
   done
 done
+
+# Machines without the data use the command that asks the host for it.
+if [ -s "$HOME/.local/share/assistant-url" ] && [ ! -d "$HOME/.local/state/assistant" ]; then
+  mkdir -p "$HOME/.local/bin"
+  link=$HOME/.local/bin/assistant
+  if [ -L "$link" ] || [ ! -e "$link" ]; then
+    ln -sfn "$HOME/.config/agents/scripts/assistant" "$link"
+  else
+    echo "Skipped $link: not a link." >&2
+  fi
+fi
 
 # On coding, Assistant adds the private lines and writes the file the providers read.
 if [ -d "$HOME/.local/state/assistant/rendered" ] && command -v assistant >/dev/null; then
