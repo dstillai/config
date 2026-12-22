@@ -3,3 +3,16 @@ url = "https://mcp.context7.com/mcp/oauth"
 
 [mcp_servers.tavily]
 url = "https://mcp.tavily.com/mcp/"
+
+# Disable optional uploads; retain local session history.
+[analytics]
+enabled = false
+
+[feedback]
+enabled = false
+
+[otel]
+exporter = "none"
+trace_exporter = "none"
+metrics_exporter = "none"
+log_user_prompt = false
