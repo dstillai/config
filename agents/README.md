@@ -30,7 +30,7 @@ records stay in Assistant's database on `coding`.
 
 ### Personal data on every machine
 
-Memories, tasks and ideas exist once, in Assistant's database on `coding`. Other
+Memories, tasks and projects exist once, in Assistant's database on `coding`. Other
 machines run [the same `assistant` command](scripts/assistant), which sends it to
 that host over the private network. Nothing is copied, so nothing can drift apart.
 Commands that write files, change settings or manage the host work only there.
